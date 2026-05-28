@@ -1,0 +1,90 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>She Can Foundation - Contact Us</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h2>She Can Foundation</h2>
+        <p class="subtitle">Empowering women in technology. Reach out to us below!</p>
+        
+        <div id="successMessage" class="hidden">
+            🎉 Form Submitted Successfully! Thank you for connecting with us.
+        </div>
+
+        <form id="contactForm">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Application</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Prevents page reload
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const successAlert = document.getElementById('successMessage');
+            
+            // Gather form data
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                message: document.getElementById('message').value
+            };
+
+            submitBtn.innerText = "Submitting...";
+            submitBtn.disabled = true;
+
+            try {
+                // Send data to the Express Backend API
+                const response = await fetch('http://localhost:3000/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    // Show success message and reset form
+                    successAlert.classList.remove('hidden');
+                    successAlert.classList.add('visible');
+                    document.getElementById('contactForm').reset();
+                    
+                    // Automatically hide success alert after 5 seconds
+                    setTimeout(() => {
+                        successAlert.classList.remove('visible');
+                        successAlert.classList.add('hidden');
+                    }, 5000);
+                } else {
+                    alert("Something went wrong. Please try again.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Could not connect to the backend server.");
+            } finally {
+                submitBtn.innerText = "Submit Application";
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
